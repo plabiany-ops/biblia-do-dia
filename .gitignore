@@ -1,0 +1,11 @@
+# O PDF fonte fica só na máquina local (~/Downloads/Biblia.pdf)
+Biblia.pdf
+*.pdf
+
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.swp
+*~
+Thumbs.db

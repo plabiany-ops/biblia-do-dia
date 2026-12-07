@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bíblia do dia — um trecho por dia</title>
+  <meta name="description" content="Um trecho da Bíblia por dia — Salmos, Provérbios, Evangelhos e outros livros. O texto vem de um PDF local da Bíblia (Almeida Revista e Corrigida), extraído automaticamente e exibido sem notas de estudo.">
+  <meta property="og:title" content="Bíblia do dia — um trecho por dia">
+  <meta property="og:description" content="Salmos, Provérbios, Evangelhos e outros trechos, um por dia, direto da Bíblia em português.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f7f1e3'/%3E%3Cpath d='M32 12v40M20 24h24' stroke='%23a67c2e' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="#hoje" aria-label="Voltar ao trecho de hoje">
+      <span class="marca-simbolo" aria-hidden="true">✦</span>
+      Bíblia <span>do dia</span>
+    </a>
+    <nav aria-label="Navegação principal">
+      <a href="#hoje">Trecho de hoje</a>
+      <a href="#ultimos">Últimos dias</a>
+      <a href="#sobre">Como funciona</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hoje" aria-labelledby="titulo-hoje">
+      <p class="olho" id="data-hoje">Carregando o trecho de hoje…</p>
+      <h1 id="titulo-hoje">Um trecho por dia</h1>
+
+      <article class="trecho-card" aria-live="polite">
+        <p class="categoria" id="categoria" hidden></p>
+        <blockquote class="versiculo" id="versiculo">
+          <p id="texto-versiculo">Buscando o trecho na página…</p>
+        </blockquote>
+        <p class="referencia" id="referencia"></p>
+        <div class="acoes">
+          <button type="button" class="botao principal" id="btn-copiar">Copiar trecho</button>
+          <a class="botao secundario" id="link-whatsapp" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
+          <button type="button" class="botao secundario" id="btn-outro">Ver outro trecho</button>
+          <a class="botao secundario" id="btn-hoje" href="#hoje" hidden>Voltar para hoje</a>
+        </div>
+        <p class="feedback" id="feedback" role="status"></p>
+      </article>
+      <p class="hero-nota" id="pool-info"></p>
+    </section>
+
+    <section class="secao" id="ultimos" aria-labelledby="titulo-ultimos">
+      <p class="olho">Dias anteriores</p>
+      <h2 id="titulo-ultimos">Nos últimos dias</h2>
+      <p class="secao-intro">
+        Cada dia, a página escolhe um trecho diferente pela data. Toque em um dos dias
+        anteriores para reler o trecho daquela data.
+      </p>
+      <div class="cards" id="grade-anteriores">
+        <p class="carregando">Carregando os dias anteriores…</p>
+      </div>
+    </section>
+
+    <section class="secao alt" id="sobre" aria-labelledby="titulo-sobre">
+      <p class="olho">Como funciona</p>
+      <h2 id="titulo-sobre">Do PDF à página, todo dia um trecho</h2>
+      <ol class="passos">
+        <li>
+          <span class="passo-num">1</span>
+          <h3>O PDF fica na sua máquina</h3>
+          <p>
+            A fonte é um arquivo <strong>Biblia.pdf</strong> local (Bíblia Sagrada,
+            Almeida Revista e Corrigida). Ele nunca é publicado — o site trabalha só
+            com o texto dele extraído.
+          </p>
+        </li>
+        <li>
+          <span class="passo-num">2</span>
+          <h3>Um script separa o texto das notas</h3>
+          <p>
+            O programa <code>scripts/extrair_biblia.py</code> lê o PDF separando, pelo
+            tamanho da fonte, o texto dos versículos das notas de rodapé e dos
+            marcadores da edição, e monta um arquivo de dados com centenas de trechos.
+          </p>
+        </li>
+        <li>
+          <span class="passo-num">3</span>
+          <h3>A data escolhe o trecho</h3>
+          <p>
+            A cada dia, a página combina a data de hoje (horário de Campo Grande) com o
+            arquivo de trechos e mostra exatamente um deles — o mesmo para qualquer
+            visitante, sem repetir até o ciclo acabar.
+          </p>
+        </li>
+      </ol>
+      <p class="sobre-fonte">
+        Texto: Almeida Revista e Corrigida (edição Revista e Corrigida de 1914, revisão
+        de 2015), conforme o PDF local. As notas de estudo, referências cruzadas e
+        auxílios editoriais dessa edição não são reproduzidos aqui — somente o texto
+        dos versículos.
+      </p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>Bíblia do dia — um trecho por dia, extraído automaticamente de um PDF local da Bíblia.</p>
+    <p>
+      <a href="data/versiculos-do-dia.json">Dados dos trechos (JSON)</a> ·
+      <a href="https://github.com/plabiany-ops/biblia-do-dia" rel="noopener">Repositório no GitHub</a>
+    </p>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+</body>
+</html>
