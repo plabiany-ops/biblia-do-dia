@@ -1,45 +1,68 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="padrao">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bíblia do dia — um trecho por dia</title>
-  <meta name="description" content="Um trecho da Bíblia por dia — Salmos, Provérbios, Evangelhos e outros livros. O texto vem de um PDF local da Bíblia (Almeida Revista e Corrigida), extraído automaticamente e exibido sem notas de estudo.">
-  <meta property="og:title" content="Bíblia do dia — um trecho por dia">
+  <meta name="description" id="meta-descricao" content="Um trecho da Bíblia por dia — Salmos, Provérbios, Evangelhos e outros livros. O texto vem de um PDF local da Bíblia (Almeida Revista e Corrigida), extraído automaticamente e exibido sem notas de estudo.">
+  <meta property="og:title" id="meta-og-titulo" content="Bíblia do dia — um trecho por dia">
   <meta property="og:description" content="Salmos, Provérbios, Evangelhos e outros trechos, um por dia, direto da Bíblia em português.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f7f1e3'/%3E%3Cpath d='M32 12v40M20 24h24' stroke='%23a67c2e' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    /* Aplica tema/idioma salvos antes da pintura, evitando flash de cor. */
+    (function () {
+      try {
+        var t = localStorage.getItem("biblia-tema");
+        if (t === "padrao" || t === "preto" || t === "verde" || t === "azul") {
+          document.documentElement.dataset.tema = t;
+        }
+        if (localStorage.getItem("biblia-idioma") === "en") {
+          document.documentElement.lang = "en";
+        }
+      } catch (e) { /* localStorage indisponível: mantém o padrão */ }
+    })();
+  </script>
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <header class="topo">
-    <a class="marca" href="#hoje" aria-label="Voltar ao trecho de hoje">
+    <a class="marca" id="marca" href="#hoje" aria-label="Voltar ao trecho de hoje">
       <span class="marca-simbolo" aria-hidden="true">✦</span>
       Bíblia <span>do dia</span>
     </a>
-    <nav aria-label="Navegação principal">
-      <a href="#hoje">Trecho de hoje</a>
-      <a href="#ultimos">Últimos dias</a>
-      <a href="#sobre">Como funciona</a>
+    <nav id="nav-principal" aria-label="Navegação principal">
+      <a href="#hoje" data-i18n="navHoje">Trecho de hoje</a>
+      <a href="#ultimos" data-i18n="navUltimos">Últimos dias</a>
+      <a href="#sobre" data-i18n="navSobre">Como funciona</a>
     </nav>
+    <div class="ferramentas">
+      <div class="temas" id="grupo-temas" role="group" aria-label="Tema de cor">
+        <button type="button" class="tema-btn" data-tema-btn="padrao" aria-pressed="true" aria-label="Padrão" title="Padrão"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaPadrao">Padrão</span></button>
+        <button type="button" class="tema-btn" data-tema-btn="preto" aria-pressed="false" aria-label="Preto" title="Preto"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaPreto">Preto</span></button>
+        <button type="button" class="tema-btn" data-tema-btn="verde" aria-pressed="false" aria-label="Verde" title="Verde"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaVerde">Verde</span></button>
+        <button type="button" class="tema-btn" data-tema-btn="azul" aria-pressed="false" aria-label="Azul" title="Azul"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaAzul">Azul</span></button>
+      </div>
+      <button type="button" class="botao-idioma" id="btn-idioma" aria-label="Switch to English">EN</button>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="hoje" aria-labelledby="titulo-hoje">
-      <p class="olho" id="data-hoje">Carregando o trecho de hoje…</p>
-      <h1 id="titulo-hoje">Um trecho por dia</h1>
+      <p class="olho" id="data-hoje" data-i18n="dataCarregando">Carregando o trecho de hoje…</p>
+      <h1 id="titulo-hoje" data-i18n="tituloInicial">Um trecho por dia</h1>
 
       <article class="trecho-card" aria-live="polite">
         <p class="categoria" id="categoria" hidden></p>
         <blockquote class="versiculo" id="versiculo">
-          <p id="texto-versiculo">Buscando o trecho na página…</p>
+          <p id="texto-versiculo" data-i18n="buscando">Buscando o trecho na página…</p>
         </blockquote>
         <p class="referencia" id="referencia"></p>
         <div class="acoes">
-          <button type="button" class="botao principal" id="btn-copiar">Copiar trecho</button>
-          <a class="botao secundario" id="link-whatsapp" href="#" target="_blank" rel="noopener">Compartilhar no WhatsApp</a>
-          <button type="button" class="botao secundario" id="btn-outro">Ver outro trecho</button>
-          <a class="botao secundario" id="btn-hoje" href="#hoje" hidden>Voltar para hoje</a>
+          <button type="button" class="botao principal" id="btn-copiar" data-i18n="copiar">Copiar trecho</button>
+          <a class="botao secundario" id="link-whatsapp" href="#" target="_blank" rel="noopener" data-i18n="compartilhar">Compartilhar no WhatsApp</a>
+          <button type="button" class="botao secundario" id="btn-outro" data-i18n="outroTrecho">Ver outro trecho</button>
+          <a class="botao secundario" id="btn-hoje" href="#hoje" hidden data-i18n="voltarHoje">Voltar para hoje</a>
         </div>
         <p class="feedback" id="feedback" role="status"></p>
       </article>
@@ -47,27 +70,27 @@
     </section>
 
     <section class="secao" id="ultimos" aria-labelledby="titulo-ultimos">
-      <p class="olho">Dias anteriores</p>
-      <h2 id="titulo-ultimos">Nos últimos dias</h2>
-      <p class="secao-intro">
+      <p class="olho" data-i18n="diasAnterioresOlho">Dias anteriores</p>
+      <h2 id="titulo-ultimos" data-i18n="ultimosTitulo">Nos últimos dias</h2>
+      <p class="secao-intro" data-i18n="ultimosIntro">
         Cada dia, a página escolhe um trecho diferente pela data. Toque em um dos dias
         anteriores para reler o trecho daquela data.
       </p>
       <div class="cards" id="grade-anteriores">
-        <p class="carregando">Carregando os dias anteriores…</p>
+        <p class="carregando" data-i18n="carregandoAnteriores">Carregando os dias anteriores…</p>
       </div>
     </section>
 
     <section class="secao alt" id="sobre" aria-labelledby="titulo-sobre">
-      <p class="olho">Como funciona</p>
-      <h2 id="titulo-sobre">Um versículo ou salmo por dia</h2>
-      <p class="secao-intro">
+      <p class="olho" data-i18n="comoFuncionaOlho">Como funciona</p>
+      <h2 id="titulo-sobre" data-i18n="sobreTitulo">Um versículo ou salmo por dia</h2>
+      <p class="secao-intro" id="sobre-intro" data-i18n-html="sobreIntro">
         Todo dia, a Bíblia do dia mostra <strong>um versículo ou um salmo</strong> — isto é,
         um trecho da Bíblia: um versículo, um salmo inteiro ou alguns versículos seguidos.
         É sempre <strong>um só trecho por dia</strong>, o mesmo para todo mundo que abrir
         a página naquele dia — e diferente do dia anterior.
       </p>
-      <p class="sobre-fonte">
+      <p class="sobre-fonte" data-i18n="fonteNota">
         Texto: Almeida Revista e Corrigida (edição Revista e Corrigida de 1914, revisão
         de 2015), conforme o PDF local. As notas de estudo, referências cruzadas e
         auxílios editoriais dessa edição não são reproduzidos aqui — somente o texto
@@ -77,10 +100,10 @@
   </main>
 
   <footer class="rodape">
-    <p>Bíblia do dia — um trecho por dia, extraído automaticamente de um PDF local da Bíblia.</p>
+    <p data-i18n="rodapeTexto">Bíblia do dia — um trecho por dia, extraído automaticamente de um PDF local da Bíblia.</p>
     <p>
-      <a href="data/versiculos-do-dia.json">Dados dos trechos (JSON)</a> ·
-      <a href="https://github.com/plabiany-ops/biblia-do-dia" rel="noopener">Repositório no GitHub</a>
+      <a href="data/versiculos-do-dia.json" data-i18n="rodapeDados">Dados dos trechos (JSON)</a> ·
+      <a href="https://github.com/plabiany-ops/biblia-do-dia" rel="noopener" data-i18n="rodapeRepo">Repositório no GitHub</a>
     </p>
   </footer>
 

@@ -45,6 +45,14 @@ O script imprime os avisos do parser (hoje são 10, de 6 linhas problemáticas e
 trechos gerados). Se uma referência obrigatória não for extraída, ele para com
 erro em vez de gerar dados errados.
 
+## Temas de cor e idioma
+
+Os botões no topo da página trocam o tema (Padrão, Preto, Verde, Azul) e o idioma
+da interface (**EN** / **PT**). A escolha fica salva no navegador
+(`localStorage`). No modo English, menus, datas e referências são traduzidos,
+mas os versículos permanecem em português (tradução Almeida, conforme o PDF
+local) — o que a própria página avisa no modo em inglês.
+
 ## Como visualizar localmente
 
 ```bash
