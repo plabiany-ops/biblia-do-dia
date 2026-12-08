@@ -23,7 +23,7 @@
       } catch (e) { /* localStorage indisponível: mantém o padrão */ }
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=1e0dc05bce8c">
 </head>
 <body>
   <header class="topo">
@@ -38,10 +38,10 @@
     </nav>
     <div class="ferramentas">
       <div class="temas" id="grupo-temas" role="group" aria-label="Tema de cor">
-        <button type="button" class="tema-btn" data-tema-btn="padrao" aria-pressed="true" aria-label="Padrão" title="Padrão"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaPadrao">Padrão</span></button>
-        <button type="button" class="tema-btn" data-tema-btn="preto" aria-pressed="false" aria-label="Preto" title="Preto"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaPreto">Preto</span></button>
-        <button type="button" class="tema-btn" data-tema-btn="verde" aria-pressed="false" aria-label="Verde" title="Verde"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaVerde">Verde</span></button>
-        <button type="button" class="tema-btn" data-tema-btn="azul" aria-pressed="false" aria-label="Azul" title="Azul"><span class="tema-amostra" aria-hidden="true"></span><span class="tema-rotulo" data-i18n="temaAzul">Azul</span></button>
+        <button type="button" class="tema-btn" data-tema-btn="padrao" aria-pressed="true" aria-label="Padrão" title="Padrão"><svg class="tema-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5 5l1.6 1.6M17.4 17.4 19 19M19 5l-1.6 1.6M6.6 17.4 5 19"/></svg></button>
+        <button type="button" class="tema-btn" data-tema-btn="preto" aria-pressed="false" aria-label="Preto" title="Preto"><svg class="tema-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a8.5 8.5 0 0 0 11 11Z"/></svg></button>
+        <button type="button" class="tema-btn" data-tema-btn="verde" aria-pressed="false" aria-label="Verde" title="Verde"><svg class="tema-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 19C5 11 11 5 20 5c0 9-5 14-13 14"/><path d="M5 19c3.5-4.5 7.5-8.5 12-11.5"/></svg></button>
+        <button type="button" class="tema-btn" data-tema-btn="azul" aria-pressed="false" aria-label="Azul" title="Azul"><svg class="tema-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2.5 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></button>
       </div>
       <button type="button" class="botao-idioma" id="btn-idioma" aria-label="Switch to English">EN</button>
     </div>
@@ -107,6 +107,31 @@
     </p>
   </footer>
 
-  <script src="assets/js/main.js" defer></script>
+  <script>
+    /* Temas de cor: dono único dos cliques. Fica no próprio HTML para
+       funcionar mesmo se o main.js estiver em cache antigo ou falhar.
+       O main.js apenas sincroniza aria/rótulos a partir do estado atual. */
+    (function () {
+      var validos = { padrao: 1, preto: 1, verde: 1, azul: 1 };
+      function aplicar(tema, salvar) {
+        if (!validos[tema]) tema = "padrao";
+        document.documentElement.dataset.tema = tema;
+        document.querySelectorAll("[data-tema-btn]").forEach(function (b) {
+          b.setAttribute("aria-pressed",
+            b.getAttribute("data-tema-btn") === tema ? "true" : "false");
+        });
+        if (salvar) {
+          try { localStorage.setItem("biblia-tema", tema); } catch (e) { /* sem persistência */ }
+        }
+      }
+      document.querySelectorAll("[data-tema-btn]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          aplicar(b.getAttribute("data-tema-btn"), true);
+        });
+      });
+      aplicar(document.documentElement.dataset.tema || "padrao", false);
+    })();
+  </script>
+  <script src="assets/js/main.js?v=a06bc866eded" defer></script>
 </body>
 </html>

@@ -141,7 +141,10 @@
     try { localStorage.setItem(chave, valor); } catch (e) { /* sem persistência */ }
   }
 
-  /* ---------- Tema de cor ---------- */
+  /* ---------- Tema de cor ----------
+     Os cliques são tratados pelo script inline no index.html (dono único,
+     funciona mesmo se este arquivo estiver em cache antigo ou falhar).
+     Aqui apenas sincronizamos estado/aria a partir do tema atual. */
 
   function aplicarTema(tema, salvar) {
     if (TEMAS.indexOf(tema) < 0) tema = "padrao";
@@ -152,12 +155,6 @@
     });
     if (salvar) salvarOpcao("biblia-tema", tema);
   }
-
-  temaBtns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      aplicarTema(b.getAttribute("data-tema-btn"), true);
-    });
-  });
 
   /* ---------- Idioma da interface ---------- */
 
