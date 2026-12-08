@@ -60,7 +60,13 @@
 
     <section class="secao alt" id="sobre" aria-labelledby="titulo-sobre">
       <p class="olho">Como funciona</p>
-      <h2 id="titulo-sobre">Do PDF à página, todo dia um trecho</h2>
+      <h2 id="titulo-sobre">Um versículo ou salmo por dia</h2>
+      <p class="secao-intro">
+        Todo dia, a Bíblia do dia mostra <strong>um versículo ou um salmo</strong> — isto é,
+        um trecho da Bíblia: um versículo, um salmo inteiro ou alguns versículos seguidos.
+        É sempre <strong>um só trecho por dia</strong>, o mesmo para todo mundo que abrir
+        a página naquele dia — e diferente do dia anterior.
+      </p>
       <ol class="passos">
         <li>
           <span class="passo-num">1</span>
@@ -77,16 +83,18 @@
           <p>
             O programa <code>scripts/extrair_biblia.py</code> lê o PDF separando, pelo
             tamanho da fonte, o texto dos versículos das notas de rodapé e dos
-            marcadores da edição, e monta um arquivo de dados com centenas de trechos.
+            marcadores da edição, e monta um arquivo de dados com centenas de trechos —
+            versículos, salmos e pequenos trechos de alguns versículos seguidos.
           </p>
         </li>
         <li>
           <span class="passo-num">3</span>
-          <h3>A data escolhe o trecho</h3>
+          <h3>Um trecho novo a cada dia</h3>
           <p>
             A cada dia, a página combina a data de hoje (horário de Campo Grande) com o
-            arquivo de trechos e mostra exatamente um deles — o mesmo para qualquer
-            visitante, sem repetir até o ciclo acabar.
+            arquivo de trechos e mostra exatamente um deles: um versículo, um salmo ou um
+            pequeno trecho de alguns versículos — o mesmo para qualquer visitante,
+            sem repetir até o ciclo acabar.
           </p>
         </li>
       </ol>
