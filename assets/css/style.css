@@ -254,39 +254,6 @@ a:hover { color: var(--tinta); }
 
 .carregando { color: var(--tinta-suave); }
 
-.passos {
-  list-style: none;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1rem;
-}
-
-.passos li {
-  background: var(--papel-alto);
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  padding: 1.3rem;
-}
-
-.passo-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--dourado);
-  color: #fff;
-  font-weight: 700;
-  margin-bottom: .7rem;
-}
-
-.passos h3 { font-family: var(--serifada); margin: .2rem 0 .5rem; }
-.passos p { margin: 0; color: var(--tinta-suave); }
-.passos code { font-size: .9em; }
-
 .sobre-fonte {
   color: var(--tinta-suave);
   font-size: .95rem;
