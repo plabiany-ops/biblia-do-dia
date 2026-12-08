@@ -22,6 +22,12 @@ se o pdftohtml não existir, ele apenas avisa e sai.
 
 Uso:
     python3 scripts/extrair_biblia.py [--pdf CAMINHO] [--out CAMINHO]
+                                     [--ingles ARQUIVO_USFX]
+
+Com --ingles, cada versículo do pool ganha o campo "textoEn" a partir de um
+arquivo USFX da World English Bible (domínio público). Se algum versículo
+do pool não tiver correspondente no arquivo, o script para com erro antes
+de gravar qualquer coisa.
 """
 
 import argparse
@@ -89,6 +95,29 @@ LIGATURES = {"ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl",
              "ﬅ": "st", "ﬆ": "st"}
 
 SEED = 20261206  # embaralhamento fixo e reproduzível do pool diário
+
+# Códigos de livro do USFX (World English Bible) -> nome canônico em português
+USFX_BOOK_CODES = {
+    "GEN": "Gênesis", "EXO": "Êxodo", "LEV": "Levítico", "NUM": "Números",
+    "DEU": "Deuteronômio", "JOS": "Josué", "JDG": "Juízes", "RUT": "Rute",
+    "1SA": "1 Samuel", "2SA": "2 Samuel", "1KI": "1 Reis", "2KI": "2 Reis",
+    "1CH": "1 Crônicas", "2CH": "2 Crônicas", "EZR": "Esdras",
+    "NEH": "Neemias", "EST": "Ester", "JOB": "Jó", "PSA": "Salmos",
+    "PRO": "Provérbios", "ECC": "Eclesiastes", "SNG": "Cantares de Salomão",
+    "ISA": "Isaías", "JER": "Jeremias", "LAM": "Lamentações",
+    "EZK": "Ezequiel", "DAN": "Daniel", "HOS": "Oseias", "JOL": "Joel",
+    "AMO": "Amós", "OBA": "Obadias", "JON": "Jonas", "MIC": "Miqueias",
+    "NAM": "Naum", "HAB": "Habacuque", "ZEP": "Sofonias", "HAG": "Ageu",
+    "ZEC": "Zacarias", "MAL": "Malaquias", "MAT": "Mateus", "MRK": "Marcos",
+    "LUK": "Lucas", "JHN": "João", "ACT": "Atos dos Apóstolos",
+    "ROM": "Romanos", "1CO": "1 Coríntios", "2CO": "2 Coríntios",
+    "GAL": "Gálatas", "EPH": "Efésios", "PHP": "Filipenses",
+    "COL": "Colossenses", "1TH": "1 Tessalonicenses",
+    "2TH": "2 Tessalonicenses", "1TI": "1 Timóteo", "2TI": "2 Timóteo",
+    "TIT": "Tito", "PHM": "Filemom", "HEB": "Hebreus", "JAS": "Tiago",
+    "1PE": "1 Pedro", "2PE": "2 Pedro", "1JN": "1 João", "2JN": "2 João",
+    "3JN": "3 João", "JUD": "Judas", "REV": "Apocalipse",
+}
 
 
 # --------------------------------------------------------------------------
@@ -454,6 +483,115 @@ def parse_verses(lines):
 
 
 # --------------------------------------------------------------------------
+# Texto em inglês (USFX da World English Bible)
+# --------------------------------------------------------------------------
+
+def parse_usfx_ingles(path):
+    """Lê um USFX da WEB e devolve {(livro_pt, capítulo, versículo): texto}.
+
+    No USFX da eBible, o texto do versículo são os irmãos seguintes ao
+    elemento <v> dentro do parágrafo (palavras <w>, notas <f> etc.), até o
+    próximo <v>/<ve>. Notas de rodapé (<f>/<note>) são excluídas.
+    """
+    root = ET.parse(path).getroot()
+    out = {}
+    state = {"book": None, "chap": None, "keys": None, "buf": []}
+
+    def flush():
+        if state["keys"]:
+            text = re.sub(r"\s+", " ", "".join(state["buf"])).strip()
+            text = re.sub(r"\s+([,.;:!?])", r"\1", text)
+            if text:
+                for k in state["keys"]:
+                    out[k] = text
+        state["keys"] = None
+        state["buf"] = []
+
+    def add_text(s):
+        if s and state["keys"]:
+            state["buf"].append(s)
+
+    def walk(elem):
+        tag = elem.tag
+        if tag == "book":
+            flush()
+            code = elem.get("id") or elem.get("code")
+            state["book"] = USFX_BOOK_CODES.get(code)
+            state["chap"] = None
+            for child in elem:
+                walk(child)
+            flush()
+            state["book"] = None
+            return
+        if tag in ("f", "note"):
+            return  # nota de rodapé: o tail é recolhido pelo elemento pai
+        if tag == "c":
+            flush()
+            try:
+                state["chap"] = int(elem.get("id") or elem.get("number"))
+            except (TypeError, ValueError):
+                pass
+            return
+        if tag == "v":
+            flush()
+            keys = []
+            bcv = elem.get("bcv")
+            if bcv:
+                parts = bcv.split(".")
+                if len(parts) == 3 and parts[0] in USFX_BOOK_CODES:
+                    try:
+                        keys = [(USFX_BOOK_CODES[parts[0]],
+                                 int(parts[1]), int(parts[2]))]
+                    except ValueError:
+                        keys = []
+            if not keys and state["book"] and state["chap"]:
+                m = re.match(r"(\d+)(?:-(\d+))?$", elem.get("id") or "")
+                if m:
+                    v1 = int(m.group(1))
+                    v2 = int(m.group(2)) if m.group(2) else v1
+                    keys = [(state["book"], state["chap"], v)
+                            for v in range(v1, v2 + 1)]
+            state["keys"] = keys or None
+            state["buf"] = []
+            return
+        if tag == "ve":
+            flush()
+            return
+        add_text(elem.text)
+        for child in elem:
+            walk(child)
+            add_text(child.tail)
+
+    walk(root)
+    flush()
+    return out
+
+
+def enrich_pool_ingles(pool, en_by_key):
+    """Adiciona textoEn a cada versículo do pool. Falha antes de gravar
+    qualquer arquivo se algum versículo necessário não existir no USFX."""
+    missing = []
+    seen = set()
+    total = 0
+    for entry in pool:
+        for v in entry["versiculos"]:
+            key = (entry["livro"], v["capitulo"], v["versiculo"])
+            text = en_by_key.get(key)
+            if not text:
+                missing.append(key)
+                continue
+            v["textoEn"] = text
+            total += 1
+            seen.add(key)
+    if missing:
+        sample = "; ".join(f"{b} {c}:{n}" for b, c, n in missing[:10])
+        raise SystemExit(
+            f"USFX incompleto: {len(missing)} versículo(s) do pool sem texto "
+            f"em inglês (ex.: {sample}). Nada foi gravado.")
+    return len(seen), total
+
+
+# --------------------------------------------------------------------------
 # Geração do pool de trechos diários
 # --------------------------------------------------------------------------
 
@@ -687,6 +825,9 @@ def main(argv=None):
                     help="caminho do PDF da Bíblia (padrão: ~/Downloads/Biblia.pdf)")
     ap.add_argument("--out", default=None,
                     help="JSON de saída (padrão: data/versiculos-do-dia.json)")
+    ap.add_argument("--ingles", default=None,
+                    help="arquivo USFX da World English Bible para gerar "
+                         "o campo textoEn de cada versículo do pool")
     args = ap.parse_args(argv)
 
     pdf = Path(args.pdf).expanduser()
@@ -717,6 +858,20 @@ def main(argv=None):
         print(f"  AVISO: {w}")
 
     pool = build_pool(verses)
+
+    fonte_ingles = None
+    if args.ingles:
+        usfx_path = Path(args.ingles).expanduser()
+        if not usfx_path.exists():
+            raise SystemExit(f"USFX não encontrado: {usfx_path}")
+        en_by_key = parse_usfx_ingles(usfx_path)
+        distinct_en, total_en = enrich_pool_ingles(pool, en_by_key)
+        fonte_ingles = ("Passagens em inglês: World English Bible Updated "
+                        "(WEB), domínio público, via arquivo USFX "
+                        "(eBible.org, engwebu).")
+        print(f"Versículos em inglês:      {distinct_en} distintos "
+              f"({total_en} no pool), de {len(en_by_key)} no USFX")
+
     counts = Counter(e["categoria"] for e in pool)
     print(f"Trechos no pool diário:    {len(pool)}")
     for cat, n in sorted(counts.items()):
@@ -730,6 +885,8 @@ def main(argv=None):
         "totalVersiculosExtraidos": len(verses),
         "trechos": pool,
     }
+    if fonte_ingles:
+        data["fonteIngles"] = fonte_ingles
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)

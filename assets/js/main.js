@@ -37,7 +37,7 @@
       carregandoAnteriores: "Carregando os dias anteriores…",
       comoFuncionaOlho: "Como funciona", sobreTitulo: "Um versículo ou salmo por dia",
       sobreIntro: "Todo dia, a Bíblia do dia mostra <strong>um versículo ou um salmo</strong> — isto é, um trecho da Bíblia: um versículo, um salmo inteiro ou alguns versículos seguidos. É sempre <strong>um só trecho por dia</strong>, o mesmo para todo mundo que abrir a página naquele dia — e diferente do dia anterior.",
-      fonteNota: "Texto: Almeida Revista e Corrigida (edição Revista e Corrigida de 1914, revisão de 2015), conforme o PDF local. As notas de estudo, referências cruzadas e auxílios editoriais dessa edição não são reproduzidos aqui — somente o texto dos versículos.",
+      fonteNota: "Texto: Almeida Revista e Corrigida (edição Revista e Corrigida de 1914, revisão de 2015), conforme o PDF local. As notas de estudo, referências cruzadas e auxílios editoriais dessa edição não são reproduzidos aqui — somente o texto dos versículos. Os trechos em inglês usam a World English Bible (domínio público).",
       rodapeTexto: "Bíblia do dia — um trecho por dia, extraído automaticamente de um PDF local da Bíblia.",
       rodapeDados: "Dados dos trechos (JSON)", rodapeRepo: "Repositório no GitHub",
       versiculoTitulo: "Versículo", lerTrechoDe: "Ler o trecho de",
@@ -67,8 +67,8 @@
       ultimosIntro: "Each day, the page picks a different passage based on the date. Tap one of the previous days to read that day's passage again.",
       carregandoAnteriores: "Loading previous days…",
       comoFuncionaOlho: "How it works", sobreTitulo: "One verse or psalm a day",
-      sobreIntro: "Every day, Bible of the day shows <strong>one verse or one psalm</strong> — that is, a passage from the Bible: a verse, a whole psalm or a few verses in a row. It is always <strong>just one passage per day</strong>, the same for everyone who opens the page that day — and different from the day before. The passages themselves are shown in Portuguese (Almeida translation).",
-      fonteNota: "Text: Almeida Revista e Corrigida (Revised and Corrected edition of 1914, 2015 revision), from the local PDF. This edition's study notes, cross-references and editorial aids are not reproduced here — only the text of the verses.",
+      sobreIntro: "Every day, Bible of the day shows <strong>one verse or one psalm</strong> — that is, a passage from the Bible: a verse, a whole psalm or a few verses in a row. It is always <strong>just one passage per day</strong>, the same for everyone who opens the page that day — and different from the day before. In this mode, the passages are shown in English (World English Bible, public domain).",
+      fonteNota: "Text: Almeida Revista e Corrigida (Revised and Corrected edition of 1914, 2015 revision), from the local PDF. This edition's study notes, cross-references and editorial aids are not reproduced here — only the text of the verses. English passages: World English Bible (public domain).",
       rodapeTexto: "Bible of the day — one passage a day, extracted automatically from a local Bible PDF.",
       rodapeDados: "Passage data (JSON)", rodapeRepo: "GitHub repository",
       versiculoTitulo: "Verse", lerTrechoDe: "Read the passage from",
@@ -305,8 +305,13 @@
     return CAT_EN[entry.categoria] || entry.categoria;
   }
 
+  function textoVersiculo(v) {
+    // No modo EN, usa o texto em inglês da WEB; se um dia faltar, cai para o PT.
+    return idioma === "en" && v.textoEn ? v.textoEn : v.texto;
+  }
+
   function textoCompleto(entry) {
-    return entry.versiculos.map(function (v) { return v.texto; }).join(" ") +
+    return entry.versiculos.map(function (v) { return textoVersiculo(v); }).join(" ") +
            " (" + referenciaPara(entry) + ")";
   }
 
@@ -324,7 +329,7 @@
         sup.title = t().versiculoTitulo + " " + v.versiculo;
         box.appendChild(sup);
       }
-      box.appendChild(document.createTextNode(v.texto));
+      box.appendChild(document.createTextNode(textoVersiculo(v)));
     });
   }
 
@@ -406,7 +411,7 @@
 
         var tx = document.createElement("p");
         tx.className = "card-texto";
-        tx.textContent = entry.versiculos[0].texto;
+        tx.textContent = textoVersiculo(entry.versiculos[0]);
 
         card.appendChild(d); card.appendChild(r); card.appendChild(tx);
         card.setAttribute("aria-label",

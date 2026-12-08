@@ -36,9 +36,15 @@ trabalho é dividido em duas partes:
 ```bash
 # requer apenas python3 (biblioteca padrão) e pdftohtml/poppler, já instalados
 python3 scripts/extrair_biblia.py
+# com os versículos em inglês (campo textoEn) a partir do USFX da WEB:
+python3 scripts/extrair_biblia.py --ingles /caminho/engwebu_usfx.xml
 # outro PDF/edição:
 python3 scripts/extrair_biblia.py --pdf /caminho/outra-biblia.pdf
 ```
+
+O USFX da World English Bible Updated (domínio público) pode ser baixado de
+`https://ebible.org/Scriptures/engwebu_usfx.zip` — ele fica só na máquina,
+como o PDF em português; o site usa apenas o campo `textoEn` já embutido no JSON.
 
 O script imprime os avisos do parser (hoje são 10, de 6 linhas problemáticas em
 144 mil — versículos com letras espaçadas na diagramação, que ficam fora dos
@@ -48,10 +54,10 @@ erro em vez de gerar dados errados.
 ## Temas de cor e idioma
 
 Os botões no topo da página trocam o tema (Padrão, Preto, Verde, Azul) e o idioma
-da interface (**EN** / **PT**). A escolha fica salva no navegador
-(`localStorage`). No modo English, menus, datas e referências são traduzidos,
-mas os versículos permanecem em português (tradução Almeida, conforme o PDF
-local) — o que a própria página avisa no modo em inglês.
+(**EN** / **PT**). A escolha fica salva no navegador (`localStorage`). No modo
+English, menus, datas, referências **e os versículos** são mostrados em inglês
+(World English Bible, domínio público); no modo português, os versículos são
+Almeida, conforme o PDF local.
 
 ## Como visualizar localmente
 
@@ -65,7 +71,8 @@ python3 -m http.server 8000
 Texto: **Almeida Revista e Corrigida** (edição Revista e Corrigida de 1914,
 revisão de 2015, conforme o PDF local). As notas de estudo, referências cruzadas
 e auxílios editoriais dessa edição **não** são reproduzidos — somente o texto dos
-versículos.
+versículos. Os trechos em inglês usam a **World English Bible Updated**
+(domínio público, via eBible.org).
 
 No mesmo padrão do site irmão
 [olho-de-ra-wvc-2018](https://plabiany-ops.github.io/olho-de-ra-wvc-2018/):
